@@ -1,0 +1,18 @@
+{
+  "name": "DSA 90-Day Pattern Tracker",
+  "short_name": "DSA 90",
+  "description": "90-Day DSA Pattern Plan, Daily Routine, Trigger Notebook & Grind Analytics",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#090e1a",
+  "background_color": "#090e1a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
