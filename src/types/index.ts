@@ -10,6 +10,8 @@ export type TaskStatus =
 export interface PlanTask {
   id: string;
   name: string;
+  slug?: string;
+  isPremium?: boolean;
   type: TaskType;
   day: number;
   pattern: string;

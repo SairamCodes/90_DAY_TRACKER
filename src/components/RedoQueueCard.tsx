@@ -1,7 +1,9 @@
 import React from 'react';
 import { Check, ExternalLink, RotateCcw } from 'lucide-react';
 import { RedoItem } from '../lib/stats';
+import { getLeetCodeUrl } from '../lib/leetcode';
 import { PatternBadge } from './PatternBadge';
+import { PremiumBadge } from './PremiumBadge';
 
 interface RedoQueueCardProps {
   items: RedoItem[];
@@ -75,17 +77,18 @@ export const RedoQueueCard: React.FC<RedoQueueCardProps> = ({
                     >
                       {task.name}
                     </p>
-                    <div className="flex items-center gap-2 mt-0.5">
+                    <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                       <span className="text-[11px] font-mono-num text-slate-500">
                         Day {task.day}
                       </span>
                       <PatternBadge pattern={task.pattern} short />
+                      {task.isPremium && <PremiumBadge />}
                     </div>
                   </div>
                 </div>
 
                 <a
-                  href={`https://leetcode.com/problemset/?search=${encodeURIComponent(task.name)}`}
+                  href={getLeetCodeUrl(task)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-500 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"

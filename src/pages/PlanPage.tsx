@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Filter, RotateCcw, Search } from 'lucide-react';
+import { CheckCircle2, ExternalLink, Filter, RotateCcw, Search } from 'lucide-react';
 import { PLAN_DAYS } from '../data/plan';
 import { BUFFER_PATTERN_META, getPatternMeta, PATTERNS } from '../data/patterns';
 import { formatShortDate, getDateForPlanDay, getPlanDatePosition, getTodayISO } from '../lib/dates';
+import { getLeetCodeUrl } from '../lib/leetcode';
 import { getDayStats } from '../lib/stats';
 import { useProgressStore } from '../store/useProgressStore';
 import { PatternBadge } from '../components/PatternBadge';
+import { PremiumBadge } from '../components/PremiumBadge';
 import { PlanDay } from '../types';
 
 interface PlanPageProps {
@@ -209,11 +211,18 @@ export const PlanPage: React.FC<PlanPageProps> = ({ onOpenDay }) => {
                       : [];
 
                     return (
-                      <button
+                      <div
                         key={d.day}
-                        type="button"
+                        role="button"
+                        tabIndex={0}
                         onClick={() => onOpenDay(d.day)}
-                        className={`text-left rounded-2xl border p-4 transition-all hover:scale-[1.01] ${
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            onOpenDay(d.day);
+                          }
+                        }}
+                        className={`text-left rounded-2xl border p-4 transition-all hover:scale-[1.01] cursor-pointer ${
                           isToday
                             ? 'bg-emerald-500/10 border-emerald-500/60 ring-1 ring-emerald-500/30'
                             : visualState === 'done'
@@ -257,14 +266,21 @@ export const PlanPage: React.FC<PlanPageProps> = ({ onOpenDay }) => {
                         </p>
 
                         {matchingProblems.length > 0 && (
-                          <div className="mt-2 flex flex-wrap gap-1">
+                          <div className="mt-2 flex flex-wrap gap-1.5">
                             {matchingProblems.map((mp) => (
-                              <span
+                              <a
                                 key={mp.id}
-                                className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 text-[11px] font-medium"
+                                href={getLeetCodeUrl(mp)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                title="Open on LeetCode"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-500 text-[11px] font-medium transition-colors"
                               >
-                                {mp.name}
-                              </span>
+                                <span>{mp.name}</span>
+                                {mp.isPremium && <PremiumBadge />}
+                                <ExternalLink className="h-3 w-3 shrink-0" />
+                              </a>
                             ))}
                           </div>
                         )}
@@ -283,7 +299,7 @@ export const PlanPage: React.FC<PlanPageProps> = ({ onOpenDay }) => {
                             {ds.planned > 0 ? `${ds.solved}/${ds.planned}` : ds.completed ? 'Done' : 'Buffer'}
                           </span>
                         </div>
-                      </button>
+                      </div>
                     );
                   })}
                 </div>

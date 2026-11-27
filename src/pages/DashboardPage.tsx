@@ -53,8 +53,11 @@ import {
   MILESTONE_DEFS,
 } from '../lib/stats';
 import { useProgressStore } from '../store/useProgressStore';
+import { getLeetCodeUrl } from '../lib/leetcode';
+import { PlanTask } from '../types';
 import { ProgressRing } from '../components/ProgressRing';
 import { PatternBadge } from '../components/PatternBadge';
+import { PremiumBadge } from '../components/PremiumBadge';
 import { RedoQueueCard } from '../components/RedoQueueCard';
 
 interface DashboardPageProps {
@@ -156,6 +159,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onOpenDay }) => {
       pattern: string;
       day: number;
       kind: 'problem' | 'day';
+      task?: PlanTask;
     }[] = [];
 
     for (const task of ALL_PLANNED_PROBLEMS) {
@@ -168,6 +172,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onOpenDay }) => {
           pattern: task.pattern,
           day: task.day,
           kind: 'problem',
+          task,
         });
       }
     }
@@ -665,7 +670,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onOpenDay }) => {
                     <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
                       {task.name}
                     </p>
-                    <div className="flex items-center gap-2 mt-0.5">
+                    <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                       <button
                         type="button"
                         onClick={() => onOpenDay(task.day)}
@@ -674,6 +679,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onOpenDay }) => {
                         Day {task.day}
                       </button>
                       <PatternBadge pattern={task.pattern} short />
+                      {task.isPremium && <PremiumBadge />}
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
@@ -686,9 +692,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onOpenDay }) => {
                       <Check className="h-4 w-4" />
                     </button>
                     <a
-                      href={`https://leetcode.com/problemset/?search=${encodeURIComponent(task.name)}`}
+                      href={getLeetCodeUrl(task)}
                       target="_blank"
                       rel="noopener noreferrer"
+                      title="Open on LeetCode"
                       className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-500"
                     >
                       <ExternalLink className="h-4 w-4" />
@@ -735,7 +742,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onOpenDay }) => {
 
         {flashcardMode && activeFlashcard ? (
           <div className="rounded-2xl border border-emerald-500/30 bg-slate-50 dark:bg-slate-950/70 p-6 text-center space-y-4">
-            <PatternBadge pattern={activeFlashcard.pattern} />
+            <div className="flex items-center justify-center gap-2 flex-wrap">
+              <PatternBadge pattern={activeFlashcard.pattern} />
+              {activeFlashcard.task?.isPremium && <PremiumBadge />}
+            </div>
             <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">
               {activeFlashcard.title}
             </h3>
@@ -757,7 +767,19 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onOpenDay }) => {
               </button>
             )}
 
-            <div className="flex items-center justify-center gap-3 pt-2">
+            <div className="flex items-center justify-center gap-3 pt-2 flex-wrap">
+              {activeFlashcard.task && (
+                <a
+                  href={getLeetCodeUrl(activeFlashcard.task)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Open on LeetCode"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-emerald-500 hover:border-emerald-500/40"
+                >
+                  LeetCode
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -809,10 +831,26 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onOpenDay }) => {
                     className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 p-3 space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
-                        {entry.title}
-                      </span>
-                      <PatternBadge pattern={entry.pattern} short />
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                          {entry.title}
+                        </span>
+                        {entry.task?.isPremium && <PremiumBadge />}
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <PatternBadge pattern={entry.pattern} short />
+                        {entry.task && (
+                          <a
+                            href={getLeetCodeUrl(entry.task)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Open on LeetCode"
+                            className="p-1 rounded-lg text-slate-400 hover:text-emerald-500"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                      </div>
                     </div>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
                       {entry.trigger}

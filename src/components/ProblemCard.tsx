@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { PlanTask, TaskProgress, TaskStatus } from '../types';
 import { createDefaultTaskProgress } from '../store/useProgressStore';
+import { getLeetCodeUrl } from '../lib/leetcode';
+import { PremiumBadge } from './PremiumBadge';
 
 interface ProblemCardProps {
   task: PlanTask;
@@ -146,7 +148,7 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
     tp.status === 'solved_with_hint' ||
     tp.status === 'read_solution';
 
-  const leetcodeUrl = `https://leetcode.com/problemset/?search=${encodeURIComponent(task.name)}`;
+  const leetcodeUrl = getLeetCodeUrl(task);
 
   return (
     <div
@@ -176,9 +178,12 @@ export const ProblemCard: React.FC<ProblemCardProps> = ({
           </button>
 
           <div className="min-w-0">
-            <h3 className="font-semibold text-base sm:text-lg text-slate-900 dark:text-slate-100 leading-snug">
-              {task.name}
-            </h3>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="font-semibold text-base sm:text-lg text-slate-900 dark:text-slate-100 leading-snug">
+                {task.name}
+              </h3>
+              {task.isPremium && <PremiumBadge />}
+            </div>
             {tp.warmupGuess.trim() && (
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Warm-up guess:{' '}

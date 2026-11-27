@@ -173,6 +173,64 @@ function buildBufferDays(): PlanDay[] {
   return days;
 }
 
+const SLUG_OVERRIDES: Record<string, string> = {
+  'Sqrt(x)': 'sqrtx',
+  'Pow(x, n)': 'powx-n',
+  'Two Sum II': 'two-sum-ii-input-array-is-sorted',
+  "Pascal's Triangle": 'pascals-triangle',
+  'Find First and Last Position of Element in Sorted Array': 'find-first-and-last-position-of-element-in-sorted-array',
+  'Fruit Into Baskets': 'fruit-into-baskets',
+  'Min Cost to Connect All Points': 'min-cost-to-connect-all-points',
+  'Minimum Number of Arrows to Burst Balloons': 'minimum-number-of-arrows-to-burst-balloons',
+  'Non-overlapping Intervals': 'non-overlapping-intervals',
+  'Construct Binary Tree from Preorder and Inorder Traversal': 'construct-binary-tree-from-preorder-and-inorder-traversal',
+  'Count Good Nodes in Binary Tree': 'count-good-nodes-in-binary-tree',
+  'Vertical Order Traversal of a Binary Tree': 'vertical-order-traversal-of-a-binary-tree',
+  'Lowest Common Ancestor of a BST': 'lowest-common-ancestor-of-a-binary-search-tree',
+  'Lowest Common Ancestor of a Binary Tree': 'lowest-common-ancestor-of-a-binary-tree',
+  'Number of 1 Bits': 'number-of-1-bits',
+  '01 Matrix': '01-matrix',
+  '3Sum': '3sum',
+  '3Sum Closest': '3sum-closest',
+  '4Sum II': '4sum-ii',
+  'Evaluate Reverse Polish Notation': 'evaluate-reverse-polish-notation',
+  'Reverse Nodes in k-Group': 'reverse-nodes-in-k-group',
+  'Merge k Sorted Lists': 'merge-k-sorted-lists',
+  'Kth Largest Element in a Stream': 'kth-largest-element-in-a-stream',
+  'Maximum Size Subarray Sum Equals k': 'maximum-size-subarray-sum-equals-k',
+  'Range Sum Query Immutable': 'range-sum-query-immutable',
+  'Range Sum Query 2D Immutable': 'range-sum-query-2d-immutable',
+  'Search Suggestions System': 'search-suggestions-system',
+  'Make Sum Divisible by P': 'make-sum-divisible-by-p',
+  'Implement Trie': 'implement-trie-prefix-tree',
+  'Meeting Rooms II (revisit without notes)': 'meeting-rooms-ii',
+  'Longest Subarray of 1s After Deleting One Element': 'longest-subarray-of-1s-after-deleting-one-element',
+  'Find if Path Exists in Graph': 'find-if-path-exists-in-graph',
+};
+
+const PREMIUM_SLUGS = new Set<string>([
+  'meeting-rooms',
+  'meeting-rooms-ii',
+  'walls-and-gates',
+  'graph-valid-tree',
+  'number-of-connected-components-in-an-undirected-graph',
+  'alien-dictionary',
+  'maximum-size-subarray-sum-equals-k',
+  'employee-free-time',
+  'encode-and-decode-strings',
+  'parallel-courses',
+]);
+
+function toLeetCodeSlug(title: string): string {
+  if (SLUG_OVERRIDES[title]) return SLUG_OVERRIDES[title];
+  return title
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-');
+}
+
 function buildPlanDays(): PlanDay[] {
   const regularDays: PlanDay[] = RAW_PLAN.map((entry) => {
     const isReview = entry.rawProblems.startsWith('REVIEW:');
@@ -184,10 +242,22 @@ function buildPlanDays(): PlanDay[] {
 
     const tasks: PlanTask[] = items.map((item, idx) => {
       const isRedo = item.toUpperCase() === 'REDO';
+      if (isRedo) {
+        return {
+          id: `d${entry.day}-${idx}`,
+          name: 'Redo Queue (Failed / Hint Problems)',
+          type: 'redo',
+          day: entry.day,
+          pattern: entry.pattern,
+        };
+      }
+      const slug = toLeetCodeSlug(item);
       return {
         id: `d${entry.day}-${idx}`,
-        name: isRedo ? 'Redo Queue (Failed / Hint Problems)' : item,
-        type: isRedo ? 'redo' : 'problem',
+        name: item,
+        slug,
+        ...(PREMIUM_SLUGS.has(slug) ? { isPremium: true } : {}),
+        type: 'problem',
         day: entry.day,
         pattern: entry.pattern,
       };
